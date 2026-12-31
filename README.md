@@ -1,5 +1,7 @@
 # Bridgefoil
 
+[Open the stencil editor · 在线工坊](https://loaff123.github.io/bridgefoil/)
+
 Cut a solid O out of a sheet and the centre drops out. Bridgefoil finds where to leave material in a pixel stencil. The BOOK sign needs four extra squares. There are **2,704** equally cheap layouts, with very different gaps in the letters.
 
 Try **Multiple islands** to see why the location matters. Connecting each island by its cheapest route and patching corner contacts costs 16. Planning the whole sheet costs 12 and fills 10 squares. [Measurements, proof and counterexamples](REPORT.md)
