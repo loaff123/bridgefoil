@@ -1,0 +1,165 @@
+{
+  "seed": 87457,
+  "designs": 240,
+  "blocked": 11,
+  "greedy": {
+    "tie": 101,
+    "costLoss": 127,
+    "areaLossOnly": 0,
+    "noPlan": 1,
+    "excessCost": 214
+  },
+  "uniform": {
+    "tie": 87,
+    "costLoss": 142,
+    "areaLossOnly": 0,
+    "noPlan": 0,
+    "excessCost": 798
+  },
+  "examples": {
+    "blank": {
+      "exact": [
+        0,
+        0
+      ],
+      "greedy": [
+        0,
+        0
+      ],
+      "uniform": [
+        0,
+        0
+      ]
+    },
+    "blocked": {
+      "exact": null,
+      "greedy": null,
+      "uniform": null
+    },
+    "demo": {
+      "exact": [
+        4,
+        4
+      ],
+      "greedy": [
+        4,
+        4
+      ],
+      "uniform": [
+        7,
+        4
+      ]
+    },
+    "pinch": {
+      "exact": [
+        1,
+        1
+      ],
+      "greedy": [
+        1,
+        1
+      ],
+      "uniform": [
+        1,
+        1
+      ]
+    },
+    "shared": {
+      "exact": [
+        12,
+        10
+      ],
+      "greedy": [
+        16,
+        12
+      ],
+      "uniform": [
+        12,
+        10
+      ]
+    }
+  },
+  "firstFailures": {
+    "greedy_costLoss": {
+      "input": {
+        "pitch": 5,
+        "grid": [
+          "#..#.#..#!",
+          "....3!#22!",
+          "99.3.3.23.",
+          "..3.#.#...",
+          "..#2##.9!.",
+          "9.##9#.#3.",
+          "..!##2#2#."
+        ]
+      },
+      "pairs": {
+        "exact": [
+          8,
+          5
+        ],
+        "greedy": [
+          10,
+          7
+        ],
+        "uniform": [
+          15,
+          5
+        ]
+      }
+    },
+    "uniform_costLoss": {
+      "input": {
+        "pitch": 5,
+        "grid": [
+          "#..#.#..#!",
+          "....3!#22!",
+          "99.3.3.23.",
+          "..3.#.#...",
+          "..#2##.9!.",
+          "9.##9#.#3.",
+          "..!##2#2#."
+        ]
+      },
+      "pairs": {
+        "exact": [
+          8,
+          5
+        ],
+        "greedy": [
+          10,
+          7
+        ],
+        "uniform": [
+          15,
+          5
+        ]
+      }
+    },
+    "greedy_noPlan": {
+      "input": {
+        "pitch": 5,
+        "grid": [
+          "...#3...#!",
+          "3.3..992#.",
+          "..#.#.##!#",
+          "9!..#..!.#",
+          ".#.2##.3#.",
+          "39.2.!3...",
+          "!......#!."
+        ]
+      },
+      "pairs": {
+        "exact": [
+          7,
+          6
+        ],
+        "greedy": null,
+        "uniform": [
+          7,
+          6
+        ]
+      }
+    }
+  }
+}

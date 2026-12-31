@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fcf9f1">
+<title>Bridgefoil · Stencil workshop</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M4 6h33v32H4z" fill="#ef7245" transform="rotate(-10 20 22)"/>
+      <path d="M8 4h34v36H8z" fill="#163833"/>
+      <path fill="#fcf9f1" d="M14 10h6v24h-6zm8 0h10v3h4v6h-3v2h-4v-5h-7zm0 10h7v5h-7zm9 3h5v8h-3v3H22v-6h9z"/>
+    </svg>
+    Bridgefoil
+  </div>
+  <div class="buttons"><button id="method" data-cn="原理">How it works</button><button id="lang" lang="zh-CN">简中</button></div>
+</div></header>
+<main class="wrap">
+  <div class="row heading">
+    <div><h1 data-cn="单张漏印模板工坊">Stencil workshop</h1>
+      <p data-cn="把悬空部分连回外框，尽量保留原图的着墨区域。">Connect loose islands to the frame while preserving the print.</p>
+    </div>
+    <label class="buttons"><span data-cn="图稿">Design</span>
+      <select id="example">
+        <option value="demo" data-cn="BOOK 字牌">BOOK sign</option>
+        <option value="shared" data-cn="多个孤岛">Multiple islands</option>
+        <option value="pinch" data-cn="对角接触">Corner contact</option>
+        <option value="blocked" data-cn="锁定冲突">Blocked design</option>
+        <option value="blank" data-cn="全开孔模板">Open field</option>
+        <option value="custom" disabled data-cn="自定义">Custom</option>
+      </select>
+    </label>
+  </div>
+  <div class="workspace">
+    <div class="panel-stack outcome">
+      <section class="panel" aria-labelledby="solution">
+        <h2 id="solution" data-cn="最优修补">Optimal repair</h2>
+        <p id="status" role="status"></p>
+        <dl class="stats">
+          <div><dt data-cn="损失权重">Loss</dt><dd id="cost"></dd></div>
+          <div><dt data-cn="新增实体格">Cells added</dt><dd id="added"></dd></div>
+          <div><dt data-cn="最优方案">Best layouts</dt><dd id="count"></dd></div>
+        </dl>
+        <form id="paging">
+          <label for="rank" data-cn="方案序号">Layout number</label>
+          <div class="pager">
+            <button type="button" id="prev" aria-label="Previous layout">←</button>
+            <input id="rank" inputmode="numeric" maxlength="80" autocomplete="off" required>
+            <button id="go" data-cn="跳转">Go</button>
+            <button type="button" id="next" aria-label="Next layout">→</button>
+          </div>
+          <p id="rankError" role="alert" hidden></p>
+        </form>
+      </section>
+      <section class="panel proof" aria-labelledby="proofTitle">
+        <div class="row"><h2 id="proofTitle" data-cn="预览">Proof</h2>
+          <div class="toggle">
+            <button id="original" aria-pressed="false" data-cn="原图">Art</button>
+            <button id="paint" aria-pressed="true" data-cn="印迹">Print</button>
+            <button id="cut" aria-pressed="false" data-cn="切线">Cut</button>
+          </div>
+        </div>
+        <div id="proofPaper">
+          <svg id="preview" role="img" aria-label="Print preview"></svg>
+          <p id="noPrint" hidden></p>
+        </div>
+        <p id="dimensions"></p>
+        <form id="scaling" class="buttons">
+          <label for="pitch" data-cn="格宽（毫米）">Cell (mm)</label>
+          <input type="number" id="pitch" min="1" max="20" required>
+          <button id="resize" data-cn="设置">Set</button>
+        </form>
+      </section>
+    </div>
+    <div class="panel-stack work">
+      <section class="board">
+        <div class="row">
+          <label class="buttons"><span data-cn="工具">Tool</span>
+            <select id="tool">
+              <option value="inspect" data-cn="查看格子">Inspect cell</option>
+              <option value="#" data-cn="保留实体">Keep sheet</option>
+              <option value="." data-cn="开孔 · 权重 1">Open · cost 1</option>
+              <option value="!" data-cn="锁定开孔">Lock open</option>
+            </select>
+          </label>
+          <div class="buttons"><button id="undo" data-cn="撤销">Undo</button><button id="reset" data-cn="重置">Reset</button></div>
+        </div>
+        <div id="mat">
+          <div id="grid" aria-describedby="hints" role="group" aria-label="Editable stencil"></div>
+        </div>
+        <div class="row">
+          <div class="legend">
+            <span><i class="sheet"></i><span data-cn="实体">Sheet</span></span>
+            <span><i class="ink"></i><span data-cn="开孔">Opening</span></span>
+            <span><i class="bridge"></i><span data-cn="新增连接">Added</span></span>
+            <span><i class="ink">!</i><span data-cn="锁定开孔">Locked open</span></span>
+          </div>
+          <strong id="size"></strong>
+        </div>
+        <p id="hints" data-cn="点选格子或用方向键移动，按回车应用工具。数字表示填补损失。大图可滚动。">Tap a cell or move with arrow keys. Press Enter to apply the tool. Numbers show loss weights. Scroll for larger designs.</p>
+      </section>
+      <section class="panel inspect" aria-labelledby="cell">
+        <div class="row"><h2 id="cell" aria-live="polite"></h2><span id="type"></span></div>
+        <p id="uses"></p>
+        <dl class="choices">
+          <div><dt data-cn="此格必须开孔">Keep open</dt><dd id="open"></dd></div>
+          <div><dt data-cn="此格必须是实体">Keep solid</dt><dd id="solid"></dd></div>
+        </dl>
+        <p data-cn="每侧给出限定此格后全图的最小损失和新增格数。">Each choice shows the best total loss and cells added across the whole sheet.</p>
+      </section>
+    </div>
+  </div>
+  <section class="panel files">
+    <div class="row">
+      <h2 data-cn="图稿与导出">Design &amp; exports</h2>
+      <div class="buttons">
+        <button id="edit" data-cn="编辑 JSON">Edit JSON</button>
+        <label class="upload"><span data-cn="导入">Import</span><input id="import" type="file" accept=".json,application/json"></label>
+        <button id="csv" data-cn="格子 CSV">Cells CSV</button>
+        <button id="json" data-cn="报告 JSON">Report JSON</button>
+        <button id="svg" class="primary" data-cn="↓ 切线 SVG">↓ Cut SVG</button>
+      </div>
+    </div>
+    <p data-cn="导入在此页面重算，刷新前请保存。SVG 只含开孔轮廓。不保证实际强度与切缝余量，请先试切。">Import recalculates in this tab. Save before reloading. SVG contains opening contours only. Strength and kerf clearance are not guaranteed. Test a sample at full scale.</p>
+    <p id="loaded" role="status" hidden></p>
+    <p id="notice" role="alert" hidden></p>
+  </section>
+</main>
+<footer class="wrap row"><span data-cn="单层模板 · 外框宽一格">Single sheet · One-cell frame</span><a href="./LICENSE" download="LICENSE.txt" data-cn="MIT 许可">MIT License</a></footer>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle" data-cn="为什么要加连接桥？">Why add bridges?</h2>
+  <p data-cn="开孔后，字母 O 中间的纸片会掉落。橙色连接桥把这些纸片连回外框。深色开孔露出下方的纸张，形成印迹。">Cut out an O and its centre falls away. Orange bridges connect pieces like that to the frame. Ink passes through the dark openings.</p>
+  <p data-cn="所有实体格必须沿共边连至外框。任意 2 × 2 区域都不能只有对角两格为实体，这会使切线在一点相触。">Every solid cell needs an edge-connected path to the frame. The solver forbids 2 × 2 checkerboards where cut edges meet only at a corner.</p>
+  <p data-cn="先最小化填补开孔的总权重，再最小化新增实体格数。锁定开孔永远不能填补。可在同样最优的方案间切换，或查看单格约束造成的代价。">First minimise the total weight of filled openings, then the number of cells filled. Locked openings stay open. Browse equally good layouts or inspect how one cell affects the outcome.</p>
+  <p data-cn="用工具修改原图。每次修改都会重新计算连接桥。撤销可回退最近 50 次编辑。重置会恢复上次选中的内置图稿。实际切割前请测试材料和切缝。">Tools change the original design. Every edit recomputes the bridges. Undo covers the last 50 edits. Reset restores the last built-in design. Test material strength and cutting tolerances separately.</p>
+  <form method="dialog"><button class="primary" data-cn="关闭">Close</button></form>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+  <h2 id="editTitle" data-cn="编辑图稿">Edit design</h2>
+  <p data-cn="grid 是等长字符串数组，短边 1–8 格，长边 1–32 格。pitch 是格宽，取 1–20 的整数毫米。">Use equal-length strings in grid. The short side takes 1–8 cells and the long side 1–32. Set pitch to a whole number of millimetres from 1 to 20.</p>
+  <p data-cn="# 表示实体，! 表示锁定开孔，. 表示普通开孔，数字 2–9 表示较高的填补代价。">Use # for sheet, ! for locked openings, . for ordinary openings and digits 2–9 for higher loss weights.</p>
+  <label for="source" data-cn="输入 JSON">Input JSON</label>
+  <textarea id="source" rows="12" spellcheck="false"></textarea>
+  <p id="invalid" role="alert" hidden></p>
+  <div class="buttons"><button id="apply" class="primary" data-cn="计算">Recalculate</button><button id="cancel" data-cn="取消">Cancel</button></div>
+</dialog>
+</body>
+</html>

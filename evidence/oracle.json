@@ -1,0 +1,16 @@
+{
+  "cell_marginals": 3913,
+  "exhaustive_designs": 336,
+  "infeasible": 22,
+  "product_optima": "167163045568562176",
+  "product_ranks": 4,
+  "random_designs": 320,
+  "rank_checks": 438,
+  "rejected_mutations": [
+    "loops",
+    "cells",
+    "mask"
+  ],
+  "seed": 2749051,
+  "tied": 54
+}
